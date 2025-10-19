@@ -1,0 +1,939 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Noto Serif SC', 'ZCOOL XiaoWei', serif;
+    background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 50%, #ffecd2 100%);
+    background-attachment: fixed;
+    color: #333;
+    overflow-x: hidden;
+    position: relative;
+}
+
+/* ===== 浮动光圈背景 ===== */
+body::before {
+    content: '';
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: 
+        radial-gradient(circle at 20% 30%, rgba(255, 255, 255, 0.3) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(255, 200, 150, 0.2) 0%, transparent 40%),
+        radial-gradient(circle at 40% 80%, rgba(255, 180, 200, 0.25) 0%, transparent 45%),
+        radial-gradient(circle at 70% 20%, rgba(255, 220, 180, 0.2) 0%, transparent 35%);
+    pointer-events: none;
+    z-index: 0;
+    animation: breathe 15s ease-in-out infinite;
+}
+
+@keyframes breathe {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+/* 动态浮动光点 */
+.floating-circles {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.circle {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 255, 255, 0.4) 0%, rgba(255, 200, 150, 0.2) 40%, transparent 70%);
+    filter: blur(2px);
+    animation: floatUp linear infinite;
+}
+
+.circle-1 { width: 150px; height: 150px; left: 15%; animation-duration: 20s; animation-delay: 0s; }
+.circle-2 { width: 100px; height: 100px; left: 65%; animation-duration: 25s; animation-delay: 3s; }
+.circle-3 { width: 120px; height: 120px; left: 45%; animation-duration: 22s; animation-delay: 6s; }
+.circle-4 { width: 80px; height: 80px; left: 85%; animation-duration: 18s; animation-delay: 2s; }
+.circle-5 { width: 130px; height: 130px; left: 25%; animation-duration: 24s; animation-delay: 8s; }
+.circle-6 { width: 90px; height: 90px; left: 55%; animation-duration: 21s; animation-delay: 4s; }
+.circle-7 { width: 140px; height: 140px; left: 10%; animation-duration: 26s; animation-delay: 10s; }
+.circle-8 { width: 70px; height: 70px; left: 75%; animation-duration: 19s; animation-delay: 5s; }
+.circle-9 { width: 110px; height: 110px; left: 35%; animation-duration: 23s; animation-delay: 7s; }
+.circle-10 { width: 95px; height: 95px; left: 90%; animation-duration: 20s; animation-delay: 9s; }
+
+@keyframes floatUp {
+    0% {
+        bottom: -200px;
+        opacity: 0;
+        transform: translateX(0) scale(0.8);
+    }
+    10% {
+        opacity: 0.6;
+    }
+    50% {
+        opacity: 0.4;
+        transform: translateX(30px) scale(1.2);
+    }
+    90% {
+        opacity: 0.3;
+    }
+    100% {
+        bottom: 100%;
+        opacity: 0;
+        transform: translateX(-20px) scale(0.9);
+    }
+}
+
+.container {
+    position: relative;
+    width: 100%;
+    min-height: 100vh;
+    z-index: 2;
+}
+
+/* ===== 章节样式 ===== */
+.letter-section,
+.slideshow-section,
+.final-section {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 80px 40px;
+    position: relative;
+}
+
+/* 玻璃拟态效果 */
+.content {
+    max-width: 850px;
+    margin: 0 auto;
+    padding: 60px;
+    background: rgba(255, 255, 255, 0.75);
+    backdrop-filter: blur(10px);
+    border-radius: 30px;
+    box-shadow: 
+        0 8px 32px rgba(0, 0, 0, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+/* ===== 标题样式 ===== */
+.header-photo {
+    display: block;
+    max-width: 280px;
+    width: 80%;
+    height: auto;
+    margin: 0 auto 50px;
+    border-radius: 50%;
+    box-shadow: 
+        0 20px 60px rgba(0, 0, 0, 0.15),
+        0 0 0 8px rgba(255, 255, 255, 0.8),
+        0 0 0 12px rgba(255, 200, 150, 0.3);
+    object-fit: cover;
+    aspect-ratio: 1 / 1;
+    opacity: 0;
+    border: 4px solid rgba(255, 255, 255, 0.9);
+}
+
+.header-photo.fade-in {
+    animation: fadeInPhoto 2s ease forwards 0.5s;
+}
+
+@keyframes fadeInPhoto {
+    from {
+        opacity: 0;
+        transform: scale(0.8) translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+    }
+}
+
+.title {
+    font-size: 3.5rem;
+    font-weight: 500;
+    text-align: center;
+    background: linear-gradient(135deg, #c9a569 0%, #d4af7a 50%, #c9a569 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    letter-spacing: 12px;
+    margin-bottom: 30px;
+    opacity: 0;
+    text-shadow: 0 2px 20px rgba(201, 165, 105, 0.3);
+    position: relative;
+}
+
+.title::after {
+    content: '';
+    position: absolute;
+    bottom: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120px;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #d4af7a, transparent);
+    border-radius: 2px;
+}
+
+/* ===== 段落样式 ===== */
+.paragraph {
+    font-size: 1.6rem;
+    line-height: 2.8;
+    color: #555;
+    text-align: justify;
+    opacity: 0;
+    transform: translateY(30px);
+    letter-spacing: 2px;
+    text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+/* ===== 动画 ===== */
+.fade-in {
+    animation: fadeIn 2.5s ease forwards;
+}
+
+.fade-in-up {
+    animation: fadeInUp 2.5s ease forwards;
+}
+
+@keyframes fadeIn {
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes fadeInUp {
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.paragraph.visible {
+    animation: fadeInUp 2.5s ease forwards;
+}
+
+/* ===== 幻灯片样式 ===== */
+.slideshow-section {
+    padding: 100px 40px;
+}
+
+.slideshow-container {
+    position: relative;
+    width: 90%;
+    max-width: 900px;
+    height: 650px;
+    margin: 0 auto;
+    border-radius: 25px;
+    overflow: hidden;
+    background: rgba(255, 255, 255, 0.6);
+    backdrop-filter: blur(10px);
+    box-shadow: 
+        0 25px 60px rgba(0, 0, 0, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    border: 2px solid rgba(255, 255, 255, 0.4);
+}
+
+.slideshow-image {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    max-width: 95%;
+    max-height: 95%;
+    width: auto;
+    height: auto;
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity 1.2s ease-in-out;
+    border-radius: 15px;
+}
+
+.slideshow-image.active {
+    opacity: 1;
+    z-index: 1;
+}
+
+/* ===== 结尾样式 ===== */
+.final-section {
+    flex-direction: column;
+    padding: 100px 40px;
+}
+
+.final-photos {
+    display: flex;
+    gap: 40px;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 80px;
+    flex-wrap: wrap;
+}
+
+.final-photo {
+    max-width: 420px;
+    width: 45%;
+    height: auto;
+    border-radius: 25px;
+    box-shadow: 
+        0 25px 60px rgba(0, 0, 0, 0.2),
+        0 0 0 8px rgba(255, 255, 255, 0.8);
+    opacity: 0;
+    transform: scale(0.9);
+    border: 4px solid rgba(255, 255, 255, 0.9);
+}
+
+.final-photo.visible {
+    animation: fadeInScale 2.5s ease forwards;
+}
+
+@keyframes fadeInScale {
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.closing-message {
+    text-align: center;
+    opacity: 0;
+    transform: translateY(30px);
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(10px);
+    padding: 50px;
+    border-radius: 25px;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+}
+
+.closing-message.visible {
+    animation: fadeInUp 2.5s ease forwards;
+    animation-delay: 1s;
+}
+
+.closing-text {
+    font-size: 2.8rem;
+    background: linear-gradient(135deg, #c9a569 0%, #d4af7a 50%, #c9a569 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 40px;
+    font-weight: 500;
+    letter-spacing: 6px;
+}
+
+.hearts-container {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    font-size: 2.5rem;
+}
+
+.floating-heart {
+    display: inline-block;
+    animation: floatHeart 3s ease-in-out infinite;
+    filter: drop-shadow(0 5px 15px rgba(255, 100, 150, 0.4));
+}
+
+.floating-heart:nth-child(2) {
+    animation-delay: 0.5s;
+}
+
+.floating-heart:nth-child(3) {
+    animation-delay: 1s;
+}
+
+@keyframes floatHeart {
+    0%, 100% {
+        transform: translateY(0) scale(1);
+    }
+    50% {
+        transform: translateY(-25px) scale(1.15);
+    }
+}
+
+/* ===== 按钮样式 ===== */
+.auto-scroll-btn,
+.music-btn {
+    position: fixed;
+    z-index: 1000;
+    background: rgba(255, 255, 255, 0.9);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255, 255, 255, 0.5);
+    border-radius: 50%;
+    width: 65px;
+    height: 65px;
+    cursor: pointer;
+    box-shadow: 
+        0 8px 25px rgba(0, 0, 0, 0.15),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    transition: all 0.3s ease;
+    font-size: 1.3rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.auto-scroll-btn {
+    bottom: 35px;
+    right: 35px;
+}
+
+.music-btn {
+    bottom: 120px;
+    right: 35px;
+}
+
+.auto-scroll-btn:hover,
+.music-btn:hover {
+    transform: scale(1.1) translateY(-3px);
+    box-shadow: 
+        0 12px 35px rgba(0, 0, 0, 0.25),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+.auto-scroll-btn:active,
+.music-btn:active {
+    transform: scale(0.95);
+}
+
+.auto-scroll-btn .pause-icon,
+.music-btn .music-off {
+    display: none;
+}
+
+.auto-scroll-btn.active .play-icon {
+    display: none;
+}
+
+.auto-scroll-btn.active .pause-icon {
+    display: inline;
+}
+
+.music-btn.active .music-off {
+    display: none;
+}
+
+.music-btn.active .music-on {
+    display: inline;
+}
+
+.music-btn:not(.active) .music-on {
+    display: none;
+}
+
+.music-btn:not(.active) .music-off {
+    display: inline;
+}
+
+/* ===== 响应式设计 ===== */
+@media (max-width: 768px) {
+    .letter-section,
+    .slideshow-section,
+    .final-section {
+        padding: 60px 20px;
+    }
+
+    .content {
+        padding: 40px 30px;
+        border-radius: 20px;
+    }
+    
+    .header-photo {
+        max-width: 200px;
+        margin-bottom: 35px;
+    }
+
+    .title {
+        font-size: 2.2rem;
+        letter-spacing: 6px;
+    }
+
+    .paragraph {
+        font-size: 1.3rem;
+        line-height: 2.4;
+        letter-spacing: 1px;
+    }
+    
+    .slideshow-container {
+        height: 450px;
+        border-radius: 20px;
+    }
+
+    .final-photos {
+        flex-direction: column;
+        gap: 30px;
+    }
+
+    .final-photo {
+        width: 100%;
+        max-width: 100%;
+        border-radius: 20px;
+    }
+
+    .closing-text {
+        font-size: 2rem;
+        letter-spacing: 3px;
+    }
+    
+    .closing-message {
+        padding: 35px 25px;
+    }
+
+    .auto-scroll-btn,
+    .music-btn {
+        width: 55px;
+        height: 55px;
+        font-size: 1.1rem;
+    }
+
+    .auto-scroll-btn {
+        bottom: 25px;
+        right: 25px;
+    }
+
+    .music-btn {
+        bottom: 95px;
+        right: 25px;
+    }
+    
+    /* 移动端减少光圈 */
+    .circle-6,
+    .circle-7,
+    .circle-8,
+    .circle-9,
+    .circle-10 {
+        display: none;
+    }
+}
+
+@media (max-width: 480px) {
+    .title {
+        font-size: 1.8rem;
+        letter-spacing: 4px;
+    }
+
+    .paragraph {
+        font-size: 1.1rem;
+        line-height: 2.2;
+    }
+
+    .closing-text {
+        font-size: 1.6rem;
+    }
+
+    .hearts-container {
+        font-size: 2rem;
+    }
+}
+
+/* ===== 日期样式 ===== */
+.date {
+    font-size: 1.3rem;
+    text-align: center;
+    color: #999;
+    letter-spacing: 3px;
+    margin-top: 25px;
+    opacity: 0;
+    font-weight: 300;
+    position: relative;
+}
+
+.date::before,
+.date::after {
+    content: '✦';
+    margin: 0 15px;
+    color: #d4af7a;
+    font-size: 0.9rem;
+    opacity: 0.6;
+}
+
+.date.fade-in {
+    animation: fadeIn 2.5s ease forwards 1s;
+}
+
+/* ===== 署名样式 ===== */
+.signature {
+    font-size: 1.8rem;
+    text-align: right;
+    color: #c9a569;
+    margin-top: 60px;
+    margin-right: 40px;
+    font-weight: 400;
+    letter-spacing: 3px;
+    opacity: 0;
+    font-style: italic;
+    position: relative;
+}
+
+.signature::before {
+    content: '—— ';
+    margin-right: 10px;
+    color: #d4af7a;
+}
+
+.signature.fade-in {
+    animation: fadeInSignature 2.5s ease forwards 2s;
+}
+
+@keyframes fadeInSignature {
+    from {
+        opacity: 0;
+        transform: translateX(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@media (max-width: 768px) {
+    .signature {
+        font-size: 1.4rem;
+        margin-top: 50px;
+        margin-right: 20px;
+        letter-spacing: 2px;
+    }
+}
+
+/* ===== 增强移动端优化 ===== */
+
+/* 平板设备优化 (768px - 1024px) */
+@media (min-width: 768px) and (max-width: 1024px) {
+    .content {
+        max-width: 700px;
+        padding: 50px 40px;
+    }
+    
+    .title {
+        font-size: 3rem;
+        letter-spacing: 8px;
+    }
+    
+    .paragraph {
+        font-size: 1.5rem;
+        line-height: 2.6;
+    }
+    
+    .slideshow-container {
+        height: 550px;
+    }
+}
+
+/* 移动端增强优化 */
+@media (max-width: 768px) {
+    /* 触摸优化 - 防止误触 */
+    * {
+        -webkit-tap-highlight-color: rgba(0, 0, 0, 0.1);
+        -webkit-touch-callout: none;
+    }
+    
+    /* 优化滚动性能 */
+    body {
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    /* 背景渐变优化 */
+    body::before {
+        background-size: 200% 200%;
+        animation: breathe 20s ease-in-out infinite;
+    }
+    
+    /* 内容区域优化 */
+    .content {
+        padding: 35px 25px;
+        border-radius: 20px;
+        backdrop-filter: blur(8px);
+    }
+    
+    /* 标题优化 */
+    .title {
+        font-size: 2rem;
+        letter-spacing: 4px;
+        margin-bottom: 25px;
+    }
+    
+    .title::after {
+        width: 80px;
+        bottom: -15px;
+    }
+    
+    /* 日期优化 */
+    .date {
+        font-size: 1.1rem;
+        margin-top: 20px;
+        letter-spacing: 2px;
+    }
+    
+    .date::before,
+    .date::after {
+        margin: 0 10px;
+        font-size: 0.8rem;
+    }
+    
+    /* 段落文字优化 */
+    .paragraph {
+        font-size: 1.2rem;
+        line-height: 2.2;
+        letter-spacing: 0.5px;
+        text-align: left;
+    }
+    
+    /* 照片优化 */
+    .header-photo {
+        max-width: 180px;
+        margin-bottom: 30px;
+        box-shadow: 
+            0 15px 40px rgba(0, 0, 0, 0.15),
+            0 0 0 6px rgba(255, 255, 255, 0.8),
+            0 0 0 10px rgba(255, 200, 150, 0.3);
+    }
+    
+    /* 幻灯片容器优化 */
+    .slideshow-container {
+        width: 95%;
+        height: 400px;
+        border-radius: 15px;
+    }
+    
+    .slideshow-image {
+        border-radius: 12px;
+    }
+    
+    /* 结尾照片优化 */
+    .final-photos {
+        gap: 25px;
+        margin-bottom: 50px;
+    }
+    
+    .final-photo {
+        border-radius: 15px;
+        box-shadow: 
+            0 20px 50px rgba(0, 0, 0, 0.2),
+            0 0 0 6px rgba(255, 255, 255, 0.8);
+        border: 3px solid rgba(255, 255, 255, 0.9);
+    }
+    
+    /* 结尾消息优化 */
+    .closing-message {
+        padding: 40px 25px;
+        border-radius: 20px;
+    }
+    
+    .closing-text {
+        font-size: 1.8rem;
+        letter-spacing: 3px;
+        margin-bottom: 30px;
+    }
+    
+    .hearts-container {
+        gap: 20px;
+        font-size: 2rem;
+    }
+    
+    /* 署名优化 */
+    .signature {
+        font-size: 1.3rem;
+        margin-top: 45px;
+        margin-right: 15px;
+        letter-spacing: 1.5px;
+    }
+    
+    /* 按钮优化 - 更大，更易点击 */
+    .auto-scroll-btn,
+    .music-btn {
+        width: 60px;
+        height: 60px;
+        font-size: 1.2rem;
+        box-shadow: 
+            0 6px 20px rgba(0, 0, 0, 0.2),
+            inset 0 1px 0 rgba(255, 255, 255, 0.8);
+    }
+    
+    .auto-scroll-btn {
+        bottom: 20px;
+        right: 20px;
+    }
+    
+    .music-btn {
+        bottom: 95px;
+        right: 20px;
+    }
+    
+    /* 触摸反馈增强 */
+    .auto-scroll-btn:active,
+    .music-btn:active {
+        transform: scale(0.9);
+    }
+}
+
+/* 小屏幕手机优化 (480px 以下) */
+@media (max-width: 480px) {
+    /* 章节间距缩小 */
+    .letter-section,
+    .slideshow-section,
+    .final-section {
+        padding: 50px 15px;
+        min-height: auto;
+    }
+    
+    /* 内容区域 */
+    .content {
+        padding: 30px 20px;
+        border-radius: 18px;
+    }
+    
+    /* 标题 */
+    .title {
+        font-size: 1.6rem;
+        letter-spacing: 3px;
+        margin-bottom: 20px;
+    }
+    
+    .title::after {
+        width: 60px;
+        bottom: -12px;
+    }
+    
+    /* 日期 */
+    .date {
+        font-size: 0.95rem;
+        margin-top: 18px;
+        letter-spacing: 1.5px;
+    }
+    
+    /* 照片 */
+    .header-photo {
+        max-width: 150px;
+        margin-bottom: 25px;
+    }
+    
+    /* 段落 */
+    .paragraph {
+        font-size: 1.05rem;
+        line-height: 2;
+        letter-spacing: 0.3px;
+    }
+    
+    /* 幻灯片 */
+    .slideshow-container {
+        height: 320px;
+        border-radius: 12px;
+    }
+    
+    /* 结尾 */
+    .closing-text {
+        font-size: 1.5rem;
+        letter-spacing: 2px;
+        margin-bottom: 25px;
+    }
+    
+    .hearts-container {
+        font-size: 1.8rem;
+        gap: 15px;
+    }
+    
+    .signature {
+        font-size: 1.15rem;
+        margin-top: 40px;
+        margin-right: 10px;
+    }
+    
+    /* 按钮 */
+    .auto-scroll-btn,
+    .music-btn {
+        width: 55px;
+        height: 55px;
+        font-size: 1.1rem;
+    }
+    
+    .auto-scroll-btn {
+        bottom: 15px;
+        right: 15px;
+    }
+    
+    .music-btn {
+        bottom: 85px;
+        right: 15px;
+    }
+}
+
+/* 横屏模式优化 */
+@media (max-width: 768px) and (orientation: landscape) {
+    .letter-section,
+    .slideshow-section,
+    .final-section {
+        min-height: auto;
+        padding: 40px 20px;
+    }
+    
+    .slideshow-container {
+        height: 70vh;
+        max-height: 500px;
+    }
+    
+    .content {
+        padding: 30px 40px;
+    }
+}
+
+/* 超小屏幕优化 (320px 以下) */
+@media (max-width: 320px) {
+    .title {
+        font-size: 1.4rem;
+        letter-spacing: 2px;
+    }
+    
+    .paragraph {
+        font-size: 0.95rem;
+        line-height: 1.9;
+    }
+    
+    .header-photo {
+        max-width: 130px;
+    }
+    
+    .slideshow-container {
+        height: 280px;
+    }
+    
+    .closing-text {
+        font-size: 1.3rem;
+    }
+}
+
+/* 高分辨率屏幕优化 */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    .content {
+        backdrop-filter: blur(12px);
+    }
+    
+    .slideshow-image {
+        image-rendering: -webkit-optimize-contrast;
+    }
+}
+
+/* iOS Safari 特定优化 */
+@supports (-webkit-touch-callout: none) {
+    /* 防止页面弹跳 */
+    body {
+        position: fixed;
+        width: 100%;
+        overflow-y: scroll;
+        -webkit-overflow-scrolling: touch;
+    }
+    
+    .container {
+        position: relative;
+    }
+}
